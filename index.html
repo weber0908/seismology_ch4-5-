@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地震學第四章：互動學習教室</title>
+    <style>
+        :root { 
+            --primary: #2b6cb0; 
+            --secondary: #4a5568;
+            --bg: #f7fafc; 
+            --text: #2d3748;
+            --success: #38a169;
+            --error: #e53e3e;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; }
+        header { text-align: center; margin-bottom: 40px; }
+        .card { background: white; padding: 25px; margin-bottom: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-left: 6px solid var(--primary); }
+        .theory { background: #ebf8ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid var(--primary); }
+        .quiz { border-top: 2px dashed #cbd5e0; padding-top: 15px; }
+        button { 
+            background: var(--primary); color: white; border: none; padding: 10px 15px; 
+            border-radius: 5px; cursor: pointer; margin-right: 10px; margin-bottom: 10px;
+            transition: transform 0.1s, background 0.2s;
+        }
+        button:hover { background: #3182ce; transform: scale(1.02); }
+        .feedback { display: none; margin-top: 10px; font-weight: bold; padding: 10px; border-radius: 5px; }
+        .correct-fb { background: #c6f6d5; color: var(--success); }
+        .wrong-fb { background: #fed7d7; color: var(--error); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌍 地震學第四章：互動學習教材</h1>
+        <p>導師教學：請先閱讀理論說明，再嘗試回答下方問題！</p>
+    </header>
+
+    <div id="content-container"></div>
+</div>
+
+<script>
+const topics = [
+    { id: 1, title: "1. 彈性回跳理論", theory: "岩石就像粗橡皮筋。板塊推擠時，斷層因摩擦被鎖定，岩石儲存彈性能；超過強度時斷裂，瞬間釋放能量，如同橡皮筋斷開回彈。", question: "當斷層摩擦力消失時，彈性回跳還會發生嗎？", options: ["會，因為岩石本身有彈性", "不會，因為摩擦力是儲存能量的關鍵"], correct: 1 },
+    { id: 2, title: "2. 地震週期", theory: "地震像水庫運作：平時『蓄水』（間期），偶爾『漏水』（前期），最後『潰堤』（同震），之後『清淤』（後期）。", question: "地震間期越長，意味著什麼？", options: ["未來地震能量可能累積越多", "該處再也不會地震"], correct: 0 },
+    { id: 3, title: "3. 斷層幾何", theory: "想像溜滑梯：走向（方位）、傾角（陡峭度）、滑移角（滑下來的姿勢）。", question: "如果斷層面與水平面垂直，其傾角為何？", options: ["45度", "90度"], correct: 1 },
+    { id: 4, title: "4. P波輻射圖型", theory: "想像擠壓氣球，兩側凹陷兩側凸出，形成四葉草般的輻射圖形，這就是雙力偶機制。", question: "P波初動輻射圖型通常是幾葉草型？", options: ["四葉草", "完美的圓形"], correct: 0 },
+    { id: 5, title: "5. 立體投影與沙灘球", theory: "用一張紙把震源球的四葉草投影上去。黑白區域的界線叫『節面』，這就是沙灘球的由來。", question: "沙灘球的節面是用來劃分什麼？", options: ["壓縮與擴張區", "地震發生的時間"], correct: 0 },
+    { id: 6, title: "6. 波形模擬", theory: "做菜邏輯：食材（震源）+ 調味（地層結構）+ 烤箱（儀器）= 菜餚（合成波形）。", question: "合成波形是將震源與什麼進行卷積？", options: ["地層結構與儀器反應", "只有震源時間函數"], correct: 0 },
+    { id: 7, title: "7. 指向性效應", theory: "如同救護車鳴笛：當破裂朝你衝過來，波被壓縮，震幅變大（多普勒效應）。", question: "在破裂前進的方向，波的特性為何？", options: ["震幅變大，持續時間變短", "震幅變小，持續時間變長"], correct: 0 },
+    { id: 8, title: "8. 震矩張量", theory: "雙力偶太簡單，不能描述火山爆炸。震矩張量是九宮格數學工具，能計算包含體積膨脹在內的所有複雜力源。", question: "震矩張量主要優勢為何？", options: ["只能描述斷層", "能計算包含爆炸等複雜震源"], correct: 1 },
+    { id: 9, title: "9. 地震大地測量", theory: "地震波紀錄瞬間震動，而 GPS/InSAR 紀錄長期緩慢變形，是地球的超精密捲尺。", question: "GPS 主要用來監測什麼？", options: ["地表緩慢的靜態變形", "地震發生的瞬間"], correct: 0 },
+    { id: 10, title: "10. 規模飽和", theory: "傳統規模如體重計，量到 100 公斤就爆表。Mw（震矩規模）直接算斷層面積，永遠不會飽和。", question: "為什麼要用 Mw 代替傳統規模？", options: ["計算比較簡單", "避免在大地震時出現飽和現象"], correct: 1 },
+    { id: 11, title: "11. G-R 定律", theory: "大自然金字塔：規模小很多，規模大很少。規模每小 1，次數約增加 10 倍。", question: "G-R 定律描述的是什麼關係？", options: ["地震時間與能量", "地震次數與規模的對數關係"], correct: 1 }
+];
+
+const container = document.getElementById('content-container');
+topics.forEach(t => {
+    container.innerHTML += `
+        <div class="card">
+            <h3>${t.title}</h3>
+            <div class="theory">${t.theory}</div>
+            <div class="quiz">
+                <p><strong>問：${t.question}</strong></p>
+                ${t.options.map((opt, i) => `<button onclick="check(${t.id}, ${i}, ${t.correct})">${opt}</button>`).join('')}
+                <div id="fb-${t.id}" class="feedback"></div>
+            </div>
+        </div>
+    `;
+});
+
+function check(id, choice, correct) {
+    const fb = document.getElementById('fb-' + id);
+    fb.style.display = 'block';
+    if(choice === correct) {
+        fb.innerHTML = "✅ 答對了！導師為你點讚！";
+        fb.className = "feedback correct-fb";
+    } else {
+        fb.innerHTML = "❌ 再思考一下喔！回頭看看上面的說明。";
+        fb.className = "feedback wrong-fb";
+    }
+}
+</script>
+</body>
+</html>
